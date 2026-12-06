@@ -37,8 +37,8 @@ const ON_OFF: &[(&str, &str)] = &[("1", "menu.choice.on"), ("0", "menu.choice.of
 
 /// Every start option, by its key in `LAYOUT` (`+key`).
 pub(super) const STARTS: &[Start] = &[
-    // The Ultimate Edition Upgrade, for those who own it (off by default).
-    Start { key: "ultimate", store: Store::Menu, values: OFF_ON, first: Some("LARP_OWNED") },
+    // The game's add-on, for those whose account owns it (off by default).
+    Start { key: "owned_addon", store: Store::Menu, values: OFF_ON, first: Some("LARP_OWNED") },
     Start {
         key: "vehicle_auto_center",
         store: Store::Controls,
@@ -187,20 +187,11 @@ pub(super) fn current(s: &State, i: usize) -> usize {
         return usize::from(performance_backup_available(s));
     }
     let o = &STARTS[i];
-    // Fixed by LARP_OWNED: show what the game gets, not the file's value.
-    if o.key == "ultimate" && fixed(i) {
-        return usize::from(std::env::var("LARP_OWNED").is_ok_and(|v| owns_ultimate(&v)));
-    }
     let kept = match o.store {
         Store::Menu => menu::value(s, o.key),
         Store::Controls => controls_value(o.key),
     };
     kept.and_then(|k| o.values.iter().position(|(v, _)| *v == k)).unwrap_or(0)
-}
-
-/// Whether a `LARP_OWNED` list holds the Ultimate Edition Upgrade's store id.
-fn owns_ultimate(list: &str) -> bool {
-    list.split(',').any(|id| id.trim().eq_ignore_ascii_case("9PN4LLBR8RCH"))
 }
 
 /// Whether what goes first (the environment, the command line) fixes the option.
@@ -469,14 +460,6 @@ mod tests {
             );
             assert!(super::super::parse(setting, value).is_some(), "{key} must offer {value}");
         }
-    }
-
-    #[test]
-    fn owned_list_shows_the_ultimate_edition() {
-        assert!(owns_ultimate("9PN4LLBR8RCH"));
-        assert!(owns_ultimate("ABC, 9pn4llbr8rch"));
-        assert!(!owns_ultimate("9PLVSSH8849X"));
-        assert!(!owns_ultimate(""));
     }
 
     #[test]

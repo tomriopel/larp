@@ -695,8 +695,8 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
     let settings = storage.with_file_name("settings.ini");
     let value = |key: &str| larp_hle::settings::menu_value(&settings, key);
     let vars: [(&str, &'static str, fn(&str) -> Option<&'static str>); 10] = [
-        // "I own the Ultimate Edition": the Upgrade's store id (see xstore).
-        ("ultimate", "LARP_OWNED", |v| (v == "1").then_some("9PN4LLBR8RCH")),
+        // "Add-on from my account": the add-on's store id (see xstore).
+        ("owned_addon", "LARP_OWNED", |v| (v == "1").then_some("9PN4LLBR8RCH")),
         ("controls", "LARP_CONTROLS", |v| match v {
             "mnk" => Some("mnk"),
             "pad" => Some("pad"),
