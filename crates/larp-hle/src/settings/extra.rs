@@ -150,11 +150,20 @@ fn set_controls_value(key: &str, to: &str) -> std::io::Result<()> {
 /// The index of a start option's value as kept (0, the default, when not kept).
 pub(super) fn current(s: &State, i: usize) -> usize {
     let o = &STARTS[i];
+    // Fixed by LARP_OWNED: show what the game gets, not the file's value.
+    if o.key == "ultimate" && fixed(i) {
+        return usize::from(std::env::var("LARP_OWNED").is_ok_and(|v| owns_ultimate(&v)));
+    }
     let kept = match o.store {
         Store::Menu => menu::value(s, o.key),
         Store::Controls => controls_value(o.key),
     };
     kept.and_then(|k| o.values.iter().position(|(v, _)| *v == k)).unwrap_or(0)
+}
+
+/// Whether a `LARP_OWNED` list holds the Ultimate Edition Upgrade's store id.
+fn owns_ultimate(list: &str) -> bool {
+    list.split(',').any(|id| id.trim().eq_ignore_ascii_case("9PN4LLBR8RCH"))
 }
 
 /// Whether what goes first (the environment, the command line) fixes the option.
@@ -283,6 +292,14 @@ pub(super) fn set_heap(mb: u32) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn owned_list_shows_the_ultimate_edition() {
+        assert!(owns_ultimate("9PN4LLBR8RCH"));
+        assert!(owns_ultimate("ABC, 9pn4llbr8rch"));
+        assert!(!owns_ultimate("9PLVSSH8849X"));
+        assert!(!owns_ultimate(""));
+    }
 
     #[test]
     fn every_start_option_has_a_default_first_and_distinct_values() {
