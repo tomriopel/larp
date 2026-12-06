@@ -1,52 +1,52 @@
-# larp — fork de tomriopel
+# larp — tomriopel's fork
 
-Fork de **[gamingwithhomie/larp](https://github.com/gamingwithhomie/larp)**, tenu à jour avec l'upstream.
-Pour le projet lui-même (installation, réglages, dépannage), voir le dépôt original.
+Fork of **[gamingwithhomie/larp](https://github.com/gamingwithhomie/larp)**, kept up to date with upstream.
+For the project itself (install, settings, troubleshooting), see the original repository.
 
-Ce dépôt = l'upstream **+ les modifications ci-dessous**, pas encore fusionnées upstream.
+This repository = upstream **+ the changes below**, not yet merged upstream.
 
-## Modifications
+## Changes
 
-### 1. Son qui saccade — PR [#515](https://github.com/gamingwithhomie/larp/pull/515)
+### 1. Stuttering audio — PR [#515](https://github.com/gamingwithhomie/larp/pull/515)
 `crates/larp-hle/src/modules/audio.rs`
 
-- Le mixeur du jeu n'attend plus le décodage XMA : chaque voix a deux verrous séparés (décodeur / anneau de sortie), le mixeur ne prend que le court.
-- Le décodeur publie un bloc par voix et par tour, à tour de rôle, au lieu de remplir une voix entière avant la suivante.
-- Version 2 (commit `1f44510`) : les champs du contexte XMA partagés avec le jeu sont lus et écrits sous le verrou court.
+- The game's mixer no longer waits for XMA decoding: each voice has two separate locks (decoder / output ring), and the mixer only takes the short one.
+- The decoder publishes one block per voice per round, in turn, instead of filling a whole voice before the next.
+- Version 2 (commit `1f44510`): the XMA context fields shared with the game are read and written under the short lock.
 
-Mesuré en jeu (loopback, en conduisant) : ~7 coupures du son par 5 s → ~3.
+Measured in game (loopback capture, while driving): ~7 audio dropouts per 5 s → ~3.
 
-### 2. Réverbération CPU désactivable — PR [#505](https://github.com/gamingwithhomie/larp/pull/505)
+### 2. Optional CPU reverb — PR [#505](https://github.com/gamingwithhomie/larp/pull/505)
 `crates/larp-hle/src/modules/dsp.rs`
 
-- `LARP_DSP_REVERB=0` : saute la réverbération par convolution calculée sur le CPU (son sec, gain conservé).
-- Sans la variable : comportement d'origine. Sert de test A/B contre les saccades.
+- `LARP_DSP_REVERB=0`: skips the convolution reverb computed on the CPU (dry sound, gain kept).
+- Without the variable: original behaviour. Meant as an A/B test against stuttering.
 
-### 3. Ultimate Edition pour les propriétaires — PR [#523](https://github.com/gamingwithhomie/larp/pull/523)
+### 3. Ultimate Edition for owners — PR [#523](https://github.com/gamingwithhomie/larp/pull/523)
 `crates/larp-hle/src/modules/xstore.rs`, `apps/larp/src/run.rs`, `settings/`, `locales/`
 
-- `LARP_OWNED=<id,...>` : licence valide pour les extensions que **vous possédez** sur votre compte console (ex. `9PN4LLBR8RCH` = Ultimate Edition Upgrade).
-- Option de menu **Display → Edition → I own the Ultimate Edition** (style de menu « new » seulement).
+- **F10 → Display → Edition → I own the Ultimate Edition**, then restart the game: a valid licence for the Ultimate Edition Upgrade (`9PN4LLBR8RCH`), for players who **own it**.
+- Or `LARP_OWNED=<id,...>` in the launcher (the menu row then shows the variable's value and is locked).
 
-### 4. Menu F10 « new » par défaut
+### 4. New F10 menu by default
 `crates/larp-hle/src/settings/menu.rs`
 
-- Le nouveau style de menu (onglets, section **Display → Edition**…) est affiché par défaut au lieu du panneau classique.
-- Le panneau classique reste disponible : **Picture → Menu style → classic** (enregistré dans `menu_style.ini`).
+- The new menu style (tabs, **Display → Edition** section…) is shown by default instead of the classic panel.
+- The classic panel is still available: **Picture → Menu style → classic** (saved in `menu_style.ini`).
 
-## Mise à jour
+## Updates
 
-La branche `main` = `upstream/main` fusionné + les PR ci-dessus re-fusionnées (et la modif 4, propre à ce fork) à chaque nouvelle version (un PR est retiré d'ici dès qu'il est fusionné upstream). Pas de réécriture d'historique.
+The `main` branch = merged `upstream/main` + the PRs above merged again for each new version (plus changes 4 and the Ultimate row display fix, specific to this fork). A PR is dropped from here once it is merged upstream. History is never rewritten.
 
-## Compiler
+## Building
 
 ```
 cargo build --release -p larp
 ```
-Puis copier `target\release\larp.exe` dans `Larp\bin\`.
+Then copy `target\release\larp.exe` into `Larp\bin\`.
 
-## Crédits et licence
+## Credits and license
 
-Tout le mérite du projet revient à [gamingwithhomie/larp](https://github.com/gamingwithhomie/larp) et à ses sources ([VIctory](https://github.com/Marvisak/VIctory), [Darner](https://github.com/tyr0nsur/Darner), [XCL](https://github.com/ivall/xcl)), ainsi qu'aux auteurs des PR #515, #505 et #523.
+All credit for the project goes to [gamingwithhomie/larp](https://github.com/gamingwithhomie/larp) and its sources ([VIctory](https://github.com/Marvisak/VIctory), [Darner](https://github.com/tyr0nsur/Darner), [XCL](https://github.com/ivall/xcl)), and to the authors of PRs #515, #505 and #523.
 
-Licence **GPL-3.0-or-later**, voir [LICENSE](LICENSE).
+Licensed under **GPL-3.0-or-later**, see [LICENSE](LICENSE).
