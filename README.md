@@ -28,9 +28,15 @@ Mesuré en jeu (loopback, en conduisant) : ~7 coupures du son par 5 s → ~3.
 - `LARP_OWNED=<id,...>` : licence valide pour les extensions que **vous possédez** sur votre compte console (ex. `9PN4LLBR8RCH` = Ultimate Edition Upgrade).
 - Option de menu **Display → Edition → I own the Ultimate Edition** (style de menu « new » seulement).
 
+### 4. Menu F10 « new » par défaut
+`crates/larp-hle/src/settings/menu.rs`
+
+- Le nouveau style de menu (onglets, section **Display → Edition**…) est affiché par défaut au lieu du panneau classique.
+- Le panneau classique reste disponible : **Picture → Menu style → classic** (enregistré dans `menu_style.ini`).
+
 ## Mise à jour
 
-La branche `main` = `upstream/main` fusionné + les PR ci-dessus re-fusionnées à chaque nouvelle version (un PR est retiré d'ici dès qu'il est fusionné upstream). Pas de réécriture d'historique.
+La branche `main` = `upstream/main` fusionné + les PR ci-dessus re-fusionnées (et la modif 4, propre à ce fork) à chaque nouvelle version (un PR est retiré d'ici dès qu'il est fusionné upstream). Pas de réécriture d'historique.
 
 ## Compiler
 
