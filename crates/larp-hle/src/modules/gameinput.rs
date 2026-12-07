@@ -262,7 +262,11 @@ impl PadActivity {
 
     fn observe(&self, slot: usize, pad: &PadState, now: u64) {
         if pad.pressed() {
+            let resting = !self.0.iter().any(|until| now < until.load(Ordering::Relaxed));
             self.0[slot].store(now.saturating_add(300_000), Ordering::Relaxed);
+            if resting {
+                mouse::pad_woke();
+            }
         }
     }
 

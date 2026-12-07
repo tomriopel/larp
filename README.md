@@ -25,6 +25,12 @@ This repository = upstream **+ the changes below**, not yet merged upstream.
 - The new menu style (tabs, **Display → Add-ons** section…) is shown by default instead of the classic panel.
 - The classic panel is still available: **Picture → Menu style → classic** (saved in `menu_style.ini`).
 
+### 4. Cursor hidden while the controller is in use (auto mode)
+`crates/larp-hle/src/modules/gameinput/mouse.rs`, `gameinput.rs`
+
+- With `LARP_CONTROLS=auto` (the default), mouse & keyboard stay usable, and the cursor disappears over the game as soon as a controller is pressed. Moving the mouse brings it back; a click takes it for mouse & keyboard as usual.
+- Upstream only hides it in controller-only mode (`LARP_CONTROLS=pad`), where mouse & keyboard are off.
+
 ## Updates
 
 The `main` branch = merged `upstream/main` + the PRs above merged again for each new version (plus change 3 and the add-on on by default, specific to this fork; #505 and #523 were closed upstream without being merged). A PR is dropped from here once it is merged upstream (#515, the audio stutter fix, is upstream since v1.1.8). History is never rewritten.

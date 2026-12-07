@@ -2111,6 +2111,32 @@ fn map_route(wheel_only: bool, message: u32) -> MapRoute {
     MapRoute { let_go: true, to_map }
 }
 
+/// The game window, kept by [`handle_window_message`] for [`pad_woke`].
+#[cfg(windows)]
+static GAME_HWND: std::sync::atomic::AtomicPtr<core::ffi::c_void> = std::sync::atomic::AtomicPtr::new(std::ptr::null_mut());
+
+/// This fork: in auto mode a pad just pressed after resting hides the cursor
+/// now, without waiting for the mouse to move (a `WM_SETCURSOR` is posted).
+#[cfg(windows)]
+pub(super) fn pad_woke() {
+    use windows_sys::Win32::Foundation::POINT;
+    use windows_sys::Win32::UI::WindowsAndMessaging as wm;
+    let hwnd = GAME_HWND.load(Ordering::Relaxed);
+    if hwnd.is_null() || controls_mode() != ControlsMode::Auto || CAPTURED.load(Ordering::Relaxed) {
+        return;
+    }
+    let mut at = POINT { x: 0, y: 0 };
+    unsafe {
+        if wm::GetCursorPos(&mut at) != 0 && wm::WindowFromPoint(at) == hwnd {
+            let lparam = (wm::HTCLIENT as u32 & 0xFFFF) | (wm::WM_MOUSEMOVE << 16);
+            wm::PostMessageW(hwnd, wm::WM_SETCURSOR, hwnd as usize, lparam as isize);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+pub(super) fn pad_woke() {}
+
 #[cfg(windows)]
 fn should_hide_pad_cursor(message: u32, lparam: isize, foreground: bool) -> bool {
     use windows_sys::Win32::UI::WindowsAndMessaging as wm;
@@ -2129,6 +2155,7 @@ pub fn handle_window_message(
     };
     use windows_sys::Win32::UI::WindowsAndMessaging as wm;
 
+    GAME_HWND.store(hwnd, Ordering::Relaxed);
     if !mnk_enabled() {
         if CAPTURED.load(Ordering::Relaxed) {
             set_capture(hwnd, false);
@@ -2139,6 +2166,21 @@ pub fn handle_window_message(
             return true;
         }
         return false;
+    }
+    // This fork: in auto mode, while a pad is in use (pressed in the last
+    // 0.3 s) the cursor is hidden over the game; moving the mouse after that
+    // shows it again, and a click takes it for mouse & keyboard as before.
+    if message == wm::WM_SETCURSOR
+        && controls_mode() == ControlsMode::Auto
+        && !CAPTURED.load(Ordering::Relaxed)
+        && !super::maps_keys()
+        && !crate::settings::is_open()
+    {
+        let foreground = unsafe { wm::GetForegroundWindow() == hwnd };
+        if should_hide_pad_cursor(message, lparam, foreground) {
+            unsafe { wm::SetCursor(std::ptr::null_mut()) };
+            return true;
+        }
     }
     if !REGISTERED.load(Ordering::Relaxed) {
         register_raw_mouse(hwnd);
