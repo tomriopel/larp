@@ -780,7 +780,10 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
     let title = larp_hle::runtime::Title::from_manifest(&manifest);
     let Ok(storage) = cfg.data_subdir(&format!("{:08X}/storage", title.id)) else { return (stream, card) };
     let settings = storage.with_file_name("settings.ini");
-    let value = |key: &str| larp_hle::settings::menu_value(&settings, key);
+    // This fork: the add-on row is on until the menu turns it off.
+    let value = |key: &str| {
+        larp_hle::settings::menu_value(&settings, key).or_else(|| (key == "owned_addon").then(|| "1".to_owned()))
+    };
     let vars: [(&str, &'static str, fn(&str) -> Option<&'static str>); 19] = [
         // "Add-on from my account": the add-on's store id (see xstore).
         ("owned_addon", "LARP_OWNED", |v| (v == "1").then_some("9PN4LLBR8RCH")),

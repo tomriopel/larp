@@ -16,7 +16,7 @@ This repository = upstream **+ the changes below**, not yet merged upstream.
 ### 2. Owned add-on (Ultimate Edition) for owners — PR [#523](https://github.com/gamingwithhomie/larp/pull/523)
 `crates/larp-hle/src/modules/xstore.rs`, `apps/larp/src/run.rs`, `settings/`, `locales/`
 
-- **F10 → Display → Add-ons → Add-on from my account**, then restart the game: a valid licence for the add-on (`9PN4LLBR8RCH`, the Ultimate Edition Upgrade), for players who **own it**.
+- **On by default in this fork** (since v1.2.3-tom1): the game gets a valid licence for the add-on (`9PN4LLBR8RCH`, the Ultimate Edition Upgrade), for players who **own it**. Turn it off in **F10 → Display → Add-ons → Add-on from my account**, then restart the game.
 - Or `LARP_OWNED=<id,...>` in the launcher (the menu row then shows the variable's value and is locked).
 
 ### 3. New F10 menu by default
@@ -27,7 +27,7 @@ This repository = upstream **+ the changes below**, not yet merged upstream.
 
 ## Updates
 
-The `main` branch = merged `upstream/main` + the PRs above merged again for each new version (plus change 3, specific to this fork). A PR is dropped from here once it is merged upstream (#515, the audio stutter fix, is upstream since v1.1.8). History is never rewritten.
+The `main` branch = merged `upstream/main` + the PRs above merged again for each new version (plus change 3 and the add-on on by default, specific to this fork; #505 and #523 were closed upstream without being merged). A PR is dropped from here once it is merged upstream (#515, the audio stutter fix, is upstream since v1.1.8). History is never rewritten.
 
 ## Building
 
