@@ -17,8 +17,8 @@
 #![allow(clippy::not_unsafe_ptr_arg_deref)]
 
 use std::ffi::c_void;
-use std::sync::Mutex;
 use std::sync::atomic::{Ordering, fence};
+use std::sync::{Mutex, OnceLock};
 
 mod convolution;
 mod fft;
@@ -51,7 +51,7 @@ fn reverb_enabled_value(value: Option<&str>) -> bool {
 }
 
 fn reverb_enabled() -> bool {
-    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    static ENABLED: OnceLock<bool> = OnceLock::new();
     *ENABLED.get_or_init(|| {
         let enabled = reverb_enabled_value(std::env::var("LARP_DSP_REVERB").ok().as_deref());
         if !enabled {
@@ -325,7 +325,9 @@ mod tests {
     fn reverb_switch_defaults_on_and_accepts_off_values() {
         assert!(reverb_enabled_value(None));
         assert!(reverb_enabled_value(Some("1")));
+        assert!(reverb_enabled_value(Some("true")));
         assert!(!reverb_enabled_value(Some("0")));
+        assert!(!reverb_enabled_value(Some("off")));
         assert!(!reverb_enabled_value(Some(" false ")));
     }
 
