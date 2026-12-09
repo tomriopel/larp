@@ -207,7 +207,7 @@ fn give(wanted: u8) {
                 version: version::<SleepMode>(),
                 low_latency: u8::from(on),
                 boost: u8::from(boost),
-                minimum_interval_us: 0,
+                minimum_interval_us: limit_us(),
                 use_markers: 1,
                 use_min_queue_time: 0,
                 reserved: [0; 30],
@@ -579,4 +579,12 @@ mod tests {
         assert!(!parse_sleep_enabled(Some("FALSE")));
         assert!(!parse_sleep_enabled(Some(" no ")));
     }
+}
+
+/// LARP_FPS_LIMIT: a hard cap on rendered frames a second, held by Reflex (the title's own cap overshoots).
+pub(crate) fn limit_us() -> u32 {
+    static US: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
+    *US.get_or_init(|| {
+        std::env::var("LARP_FPS_LIMIT").ok().and_then(|v| v.trim().parse::<u32>().ok()).filter(|&f| f > 0).map_or(0, |f| 1_000_000 / f)
+    })
 }

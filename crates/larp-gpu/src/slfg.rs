@@ -786,7 +786,7 @@ pub(crate) fn reflex_set(mode: u32) -> i32 {
     let options = abi::ReflexOptions {
         base: abi::BaseStructure::new(abi::REFLEX_OPTIONS, 1),
         mode,
-        frame_limit_us: 0,
+        frame_limit_us: crate::reflex::limit_us(),
         use_markers_to_optimize: false,
         virtual_key: 0,
         id_thread: 0,
