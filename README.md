@@ -31,9 +31,15 @@ This repository = upstream **+ the changes below**, not yet merged upstream.
 - With `LARP_CONTROLS=auto` (the default), mouse & keyboard stay usable, and the cursor disappears over the game as soon as a controller is pressed. Moving the mouse brings it back; a click takes it for mouse & keyboard as usual.
 - Upstream only hides it in controller-only mode (`LARP_CONTROLS=pad`), where mouse & keyboard are off.
 
+### 5. Hard frame-rate cap (`LARP_FPS_LIMIT`)
+`crates/larp-gpu/src/reflex.rs`, `slfg.rs`
+
+- `LARP_FPS_LIMIT=<fps>` in the launcher: Reflex caps the rendered frames a second (before frame generation). Needs Reflex on.
+- The `frame_rate` setting is only the game's target: at 40 it overshoots to ~47. Without the variable: original behaviour.
+
 ## Updates
 
-The `main` branch = merged `upstream/main` + the PRs above merged again for each new version (plus change 3 and the add-on on by default, specific to this fork; #505 and #523 were closed upstream without being merged). A PR is dropped from here once it is merged upstream (#515, the audio stutter fix, is upstream since v1.1.8). History is never rewritten.
+The `main` branch = merged `upstream/main` + the PRs above merged again for each new version (plus changes 3, 4, 5 and the add-on on by default, specific to this fork; #505 and #523 were closed upstream without being merged). A PR is dropped from here once it is merged upstream (#515, the audio stutter fix, is upstream since v1.1.8). History is never rewritten.
 
 ## Building
 
